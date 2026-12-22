@@ -1,0 +1,23 @@
+name: CodeGuard duplication scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  scan:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check code duplication and publish to CodeGuard
+        env:
+          CG_URL: ${{ secrets.CG_URL }}
+          CG_API_TOKEN: ${{ secrets.CG_API_TOKEN }}
+          CG_PROJECT: ${{ github.event.repository.name }}
+          CG_BRANCH: ${{ github.head_ref || github.ref_name }}
+          CG_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/codeguard-scan.sh
